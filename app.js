@@ -43,13 +43,15 @@
     return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
   }
   const versDate = (iso) => new Date(`${iso}T12:00:00Z`);
-  const estFerme = (iso) => S.joursFermes.includes(versDate(iso).getUTCDay()) || S.datesFermees.includes(iso);
+  const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const horaireDu = (iso) => (S.datesFermees.includes(iso) ? null : S.horaires[JOURS[versDate(iso).getUTCDay()]]);
   const locale = () => (lang === "ar" ? "ar-DZ-u-nu-latn" : "fr-FR");
   const nomDate = (iso) => new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(versDate(iso));
 
   function creneaux(iso) {
-    const n = maintenant(), liste = [];
-    for (let m = minutes(S.ouverture); m <= minutes(S.fermeture) - 30; m += 30)
+    const n = maintenant(), liste = [], h = horaireDu(iso);
+    if (!h) return liste;
+    for (let m = minutes(h[0]); m <= minutes(h[1]) - 30; m += 30)
       if (iso !== n.date || m > n.min + 30) liste.push(hhmm(m));
     return liste;
   }
@@ -62,7 +64,7 @@
     const jours = [], d = versDate(maintenant().date);
     for (let i = 0; i < 30; i++, d.setUTCDate(d.getUTCDate() + 1)) {
       const iso = d.toISOString().slice(0, 10);
-      if (!estFerme(iso) && creneaux(iso).length) jours.push([iso, nomDate(iso)]);
+      if (creneaux(iso).length) jours.push([iso, nomDate(iso)]);
     }
     remplir($("date"), jours, $("date").value);
     majHeures();
@@ -76,14 +78,15 @@
       th.scope = "row";
       // Le 3 janvier 2027 est un dimanche.
       th.textContent = new Intl.DateTimeFormat(locale(), { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, 3 + j)));
-      b.textContent = S.joursFermes.includes(j) ? T().jourFerme : `${S.ouverture} – ${S.fermeture}`;
-      if (!S.joursFermes.includes(j)) b.dir = "ltr";
+      const h = S.horaires[JOURS[j]];
+      b.textContent = h ? `${h[0]} – ${h[1]}` : T().jourFerme;
+      if (h) b.dir = "ltr";
       td.append(b); tr.append(th, td);
       if (j === auj) tr.className = "jour";
       return tr;
     }));
-    const ouvert = !estFerme(n.date) && n.min >= minutes(S.ouverture) && n.min < minutes(S.fermeture);
-    $("etat").textContent = ouvert ? T().ouvert(S.fermeture) : T().ferme;
+    const h = horaireDu(n.date), ouvert = !!h && n.min >= minutes(h[0]) && n.min < minutes(h[1]);
+    $("etat").textContent = ouvert ? T().ouvert(h[1]) : T().ferme;
     $("etat").classList.toggle("ouvert", ouvert);
     $("etat").hidden = false;
   }

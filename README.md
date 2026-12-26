@@ -11,7 +11,7 @@ https://imeddrioua.github.io/houssam-freinage/
 
 Le formulaire (rendez-vous, pièce, question) ouvre WhatsApp ou les SMS avec le message déjà écrit. Le site n'enregistre rien.
 
-Pour recevoir aussi les demandes par email, remplir `email` dans `config.js`, puis envoyer une demande d'essai depuis le site en ligne et cliquer sur le lien d'activation reçu de [FormSubmit](https://formsubmit.co). Les demandes envoyées par email passent alors par ce service.
+Les demandes envoyées par email passent par [FormSubmit](https://formsubmit.co) et arrivent à l'adresse `email` de `config.js`. Après un changement d'adresse, envoyer une demande d'essai depuis le site en ligne, puis cliquer sur le lien d'activation reçu.
 
 ## Mise en ligne
 

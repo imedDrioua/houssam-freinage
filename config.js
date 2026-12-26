@@ -8,12 +8,18 @@ window.SITE = {
 
   // Adresse email qui reçoit les demandes. Vide = le bouton « Envoyer par email » reste caché.
   // Au premier envoi, FormSubmit envoie un lien d'activation à cette adresse : il faut cliquer dessus une fois.
-  email: "",
+  email: "driouaammar7@gmail.com",
 
-  // Heures d'ouverture. Jours : 0 = dimanche, 1 = lundi, ... 5 = vendredi, 6 = samedi.
-  ouverture: "08:30",
-  fermeture: "17:00",
-  joursFermes: [5],
+  // Heures d'ouverture par jour : [ouverture, fermeture], ou null si le magasin est fermé ce jour-là.
+  horaires: {
+    samedi: ["08:00", "19:00"],
+    dimanche: ["08:00", "19:00"],
+    lundi: ["08:00", "19:00"],
+    mardi: ["08:00", "19:00"],
+    mercredi: ["08:00", "19:00"],
+    jeudi: ["08:00", "19:00"],
+    vendredi: ["14:00", "19:00"],
+  },
 
   // Fermetures exceptionnelles, au format AAAA-MM-JJ. Exemple : ["2027-01-01"]
   datesFermees: [],
